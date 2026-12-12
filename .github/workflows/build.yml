@@ -10,7 +10,7 @@ on:
         description: 'Loader to verify'
         type: choice
         default: all
-        options: [all, fabric, forge, neoforge]
+        options: [all, native, fabric, forge, neoforge]
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: ${{ fromJSON(inputs.loader && inputs.loader != 'all' && format('["{0}"]', inputs.loader) || '["fabric","forge","neoforge"]') }}
+        loader: ${{ fromJSON(inputs.loader == 'native' && '["forge","neoforge"]' || inputs.loader && inputs.loader != 'all' && format('["{0}"]', inputs.loader) || '["fabric","forge","neoforge"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -56,6 +56,8 @@ jobs:
       # Upload production JARs before the separate CI-only harness changes build outputs.
       - name: Test native loader title and settings
         if: matrix.loader != 'fabric'
+        env:
+          JAVA_TOOL_OPTIONS: -Drenderpearl.vulkan.allowcpudevice=true
         shell: bash
         run: |
           timeout 360s xvfb-run -a ./gradlew --no-daemon -p "platforms/${{ matrix.loader }}" -PsmokeClient runClient > client-smoke.log 2>&1
