@@ -6,7 +6,7 @@ issueTrackerURL="https://github.com/modclaim/max-fps-booster/issues"
 modId="max_fps_booster"
 version="${version}"
 displayName="Max FPS booster"
-logoFile="assets/max-fps-booster/icon.png"
+iconFile="assets/max-fps-booster/icon.png"
 authors="modclaim"
 description="Configurable FPS HUD and optional distance culling. Client only."
 [[mixins]]

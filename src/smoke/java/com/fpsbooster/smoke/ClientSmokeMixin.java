@@ -15,10 +15,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientSmokeMixin {
     @Unique private int maxfps$screenTicks;
     @Unique private int maxfps$stage;
+    @Unique private int maxfps$totalTicks;
+    @Unique private String maxfps$lastScreen;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void maxfps$smoke(CallbackInfo ci) {
         Minecraft client = (Minecraft) (Object) this;
+        String screenName = client.gui.screen() == null ? "none" : client.gui.screen().getClass().getName();
+        if (!screenName.equals(maxfps$lastScreen)) {
+            maxfps$lastScreen = screenName;
+            System.out.println("MAX_FPS_SMOKE_SCREEN: " + screenName);
+        }
+        if (++maxfps$totalTicks > 1200 && maxfps$stage < 3) {
+            throw new IllegalStateException("Native client probe stopped at " + screenName + ", stage " + maxfps$stage);
+        }
         if (maxfps$stage == 0 && client.gui.screen() instanceof AccessibilityOnboardingScreen onboarding) {
             onboarding.onClose();
             return;

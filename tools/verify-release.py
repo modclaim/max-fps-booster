@@ -42,6 +42,8 @@ with zipfile.ZipFile(jar) as archive:
             assert data["clientSideOnly"]
             assert "MixinConfigs: max-fps-booster.mixins.json" in archive.read("META-INF/MANIFEST.MF").decode()
         else:
+            assert data["mods"][0]["iconFile"] == "assets/max-fps-booster/icon.png"
+            assert "logoFile" not in data["mods"][0]
             assert data["mixins"][0]["config"] == "max-fps-booster.mixins.json"
         for name in names:
             if name.endswith(".class"):
