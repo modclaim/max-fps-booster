@@ -59,9 +59,15 @@ test {
 }
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'mixinCompatibility', 'JAVA_21'
     filesMatching('META-INF/mods.toml') { expand version: project.version }
+    // Forge ships upstream Mixin 0.8.7, which has no JAVA_25 compatibility enum.
+    // Java 21 bytecode runs on the Java 25 game runtime without relying on that enum.
+    filesMatching(['max-fps-booster.mixins.json', 'max-fps-booster.smoke.mixins.json']) {
+        filter { line -> line.replace('JAVA_25', 'JAVA_21') }
+    }
 }
-tasks.withType(JavaCompile).configureEach { options.release = 25 }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
 tasks.withType(Jar).configureEach {
     from('../../LICENSE')
     manifest.attributes('MixinConfigs': 'max-fps-booster.mixins.json')

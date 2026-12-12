@@ -25,6 +25,7 @@ with zipfile.ZipFile(jar) as archive:
     assert "LICENSE" in names
     assert "assets/max-fps-booster/icon.png" in names
     mixins = json.loads(archive.read("max-fps-booster.mixins.json"))
+    assert mixins["compatibilityLevel"] == ("JAVA_21" if loader == "forge" else "JAVA_25")
     assert mixins["required"] and mixins["injectors"]["defaultRequire"] == 1
     assert len(mixins["client"]) == 6
     for name in mixins["client"]:
@@ -50,5 +51,5 @@ with zipfile.ZipFile(jar) as archive:
                 assert b"net/fabricmc/" not in archive.read(name), name + " depends on Fabric"
     for name in names:
         if name.endswith(".class"):
-            assert int.from_bytes(archive.read(name)[6:8], "big") == 69, name + " has wrong Java target"
+            assert int.from_bytes(archive.read(name)[6:8], "big") == (65 if loader == "forge" else 69), name + " has wrong Java target"
 print(f"OK {jar.name} SHA256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
