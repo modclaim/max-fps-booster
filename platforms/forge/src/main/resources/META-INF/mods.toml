@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[67,)"
+license="MIT"
+clientSideOnly=true
+issueTrackerURL="https://github.com/modclaim/max-fps-booster/issues"
+[[mods]]
+modId="max_fps_booster"
+version="${version}"
+displayName="Max FPS booster"
+logoFile="assets/max-fps-booster/icon.png"
+authors="modclaim"
+description="Configurable FPS HUD and optional distance culling. Client only."
+[[dependencies.max_fps_booster]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.4]"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.max_fps_booster]]
+modId="forge"
+mandatory=true
+versionRange="[67.0.4,68)"
+ordering="NONE"
+side="CLIENT"

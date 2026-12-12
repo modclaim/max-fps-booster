@@ -2,7 +2,6 @@ package com.fpsbooster.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -41,8 +40,16 @@ public class FpsBoosterConfig {
     public boolean cleanOnWorldExit = true;
     public float ramCleanThreshold = 0.75f;
 
+    private static Path configDirectory = Path.of("config");
+
+    /** Called by the loader entrypoint before the first configuration access. */
+    public static void setConfigDirectory(Path directory) {
+        configDirectory = java.util.Objects.requireNonNull(directory);
+        INSTANCE = null;
+    }
+
     private static Path configFile() {
-        return FabricLoader.getInstance().getConfigDir().resolve("max-fps-booster.json");
+        return configDirectory.resolve("max-fps-booster.json");
     }
 
     public static FpsBoosterConfig getInstance() {

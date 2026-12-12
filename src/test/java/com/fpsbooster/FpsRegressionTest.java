@@ -10,6 +10,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class FpsRegressionTest {
     @TempDir Path directory;
 
+    @Test void loaderConfigDirectoryIsUsedAndDoesNotLeakAcrossInstances() {
+        Path fabric = directory.resolve("fabric-instance");
+        Path forge = directory.resolve("forge-instance");
+        try {
+            FpsBoosterConfig.setConfigDirectory(fabric);
+            FpsBoosterConfig.getInstance().hudEnabled = false;
+            FpsBoosterConfig.getInstance().save();
+            FpsBoosterConfig.setConfigDirectory(forge);
+            assertTrue(FpsBoosterConfig.getInstance().hudEnabled);
+            assertTrue(Files.exists(forge.resolve("max-fps-booster.json")));
+            FpsBoosterConfig.setConfigDirectory(fabric);
+            assertFalse(FpsBoosterConfig.getInstance().hudEnabled);
+        } finally {
+            FpsBoosterConfig.setConfigDirectory(Path.of("config"));
+        }
+    }
+
     @Test void malformedConfigIsBackedUpAndRecovered() throws Exception {
         Path file = directory.resolve("config.json");
         Files.writeString(file, "{ broken :::: ");

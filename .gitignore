@@ -9,3 +9,11 @@ run/
 out/
 .vscode/
 .DS_Store
+
+**/.gradle/
+**/build/
+**/run/
+dist/
+
+__pycache__/
+*.pyc

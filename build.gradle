@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
     id 'maven-publish'
 }
 
@@ -17,19 +17,20 @@ repositories {
         url = 'https://maven.fabricmc.net/'
     }
     maven {
-        name = 'Terraformers'
-        url = 'https://maven.terraformersmc.com/releases/'
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
     }
 }
 
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.ow2.asm:asm-tree:9.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 }
 
 processResources {
@@ -54,4 +55,28 @@ java {
 test {
     useJUnitPlatform()
     maxHeapSize = "256m"
+}
+
+// Make the game and loader explicit in files offered for download.
+tasks.withType(Jar).configureEach {
+    archiveBaseName = "${project.archives_base_name}-${project.minecraft_version}-fabric"
+    from('LICENSE')
+}
+
+// Isolated integration test mod; never included in the distributable JAR.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'max-fps-booster-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
+loom {
+    runs {
+        clientGameTest {
+            vmArg(System.getenv('CI') == 'true' ? '-Xmx1536M' : '-Xmx512M')
+        }
+    }
 }

@@ -11,6 +11,7 @@ public class FpsBoosterMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FpsBoosterConfig.setConfigDirectory(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
         FpsBoosterConfig.getInstance();
     }
 }

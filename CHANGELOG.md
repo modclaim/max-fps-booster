@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-12
+
+### Changed
+- Target the final Minecraft **26.4** release and Java **25**, with an exact game-version requirement.
+- Update Fabric to Loader **0.20.1**, API **0.169.3+26.4**, Loom **1.19.7**, Gradle **9.8.0** and optional Mod Menu **22.0.0-rc.1**.
+- Adapt the settings screen and HUD extraction callbacks to the 26.4 method signatures.
+- Move F3 diagnostics into 26.4's native debug column layout after removal of the old `extractLines` method.
+
+### Added
+- Separate Forge **67.0.4** and NeoForge **26.4.0.21-beta** build targets with native Mods-menu configuration entrypoints.
+- Loader-independent configuration storage using each loader's actual configuration directory, retaining `max-fps-booster.json`.
+- Explicit game/loader artifact names, sources, MIT license in each JAR, and release metadata verification.
+- Shared tests for all six mixin injection signatures, shadow fields and configuration-directory isolation.
+- An isolated Fabric client integration test covering settings, world/HUD, F3, entities, block entities, particles, spectator mode and disconnect.
+- GitHub Actions build/test matrix and official-source 26.4 migration research.
+
+### Release scope
+- See [verification evidence](docs/RELEASE_VERIFICATION.md) for executed checks and open runtime cases. A test's existence is not proof that it ran successfully.
+- Quilt final 26.4 is not advertised until its official support and runtime behavior are confirmed.
+- No claim of zero bugs, universal shader compatibility or guaranteed FPS gain.
+- The older 1.1.0 entry below described a preliminary 26.4 target. Version 1.1.1 actually targeted 26.3; it is not final-26.4 verification evidence.
+
 ## [1.1.1] - 2026-10-24
 
 - Fix a settings-screen crash caused by requesting background blur twice in one frame.

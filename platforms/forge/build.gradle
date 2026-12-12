@@ -1,0 +1,62 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '7.0.17'
+}
+def shared = new Properties()
+file('../../gradle.properties').withInputStream { shared.load(it) }
+version = shared.mod_version
+group = shared.maven_group
+base { archivesName = "max-fps-booster-${shared.minecraft_version}-forge" }
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+minecraft {
+    runs {
+        configureEach { workingDir = layout.projectDirectory.dir('run') }
+        register('client')
+    }
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.4-67.0.4')
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.ow2.asm:asm-tree:9.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+sourceSets {
+    main {
+        java {
+            srcDir '../../src/main/java'
+            exclude 'com/fpsbooster/FpsBoosterMod.java'
+            exclude 'com/fpsbooster/client/**'
+            exclude 'com/fpsbooster/gui/ModMenuIntegration.java'
+        }
+        resources {
+            srcDir '../../src/main/resources'
+            exclude 'fabric.mod.json'
+        }
+    }
+    test { java.srcDir '../../src/test/java' }
+}
+test {
+    useJUnitPlatform()
+    maxHeapSize = '256m'
+    // Loader plugins put Minecraft/libraries on compileClasspath, not plain JUnit runtime.
+    classpath += sourceSets.main.compileClasspath
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+tasks.withType(Jar).configureEach {
+    from('../../LICENSE')
+    manifest.attributes('MixinConfigs': 'max-fps-booster.mixins.json')
+}

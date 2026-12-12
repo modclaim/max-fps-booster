@@ -2,7 +2,6 @@ package com.fpsbooster.hud;
 
 import com.fpsbooster.config.FpsBoosterConfig;
 import com.fpsbooster.memory.MemoryOptimizer;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,7 +13,7 @@ public class FpsHudOverlay {
 
     public static void reset() { STATS.reset(); }
 
-    public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphicsExtractor graphics) {
         if (graphics == null) {
             reset();
             return;
