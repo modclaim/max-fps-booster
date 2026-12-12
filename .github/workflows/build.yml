@@ -5,6 +5,12 @@ on:
   pull_request:
     paths-ignore: ['**/*.md']
   workflow_dispatch:
+    inputs:
+      loader:
+        description: 'Loader to verify'
+        type: choice
+        default: all
+        options: [all, fabric, forge, neoforge]
 permissions:
   contents: read
 jobs:
@@ -13,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [fabric, forge, neoforge]
+        loader: ${{ fromJSON(inputs.loader && inputs.loader != 'all' && format('["{0}"]', inputs.loader) || '["fabric","forge","neoforge"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,7 +52,7 @@ jobs:
             platforms/${{ matrix.loader }}/build/reports/tests/
       - name: Install native client test graphics support
         if: matrix.loader != 'fabric'
-        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+        run: sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
       # Upload production JARs before the separate CI-only harness changes build outputs.
       - name: Test native loader title and settings
         if: matrix.loader != 'fabric'
@@ -63,6 +69,7 @@ jobs:
             platforms/${{ matrix.loader }}/run/**/logs/
             platforms/${{ matrix.loader }}/run/**/crash-reports/
   fabric-client:
+    if: ${{ !inputs.loader || inputs.loader == 'all' || inputs.loader == 'fabric' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -72,7 +79,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Install virtual display and graphics drivers
-        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+        run: sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
       - name: Test real client and disposable world
         run: xvfb-run -a ./gradlew --no-daemon runClientGameTest
       - uses: actions/upload-artifact@v4
