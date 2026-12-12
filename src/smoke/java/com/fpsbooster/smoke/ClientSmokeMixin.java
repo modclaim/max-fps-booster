@@ -3,6 +3,7 @@ package com.fpsbooster.smoke;
 import com.fpsbooster.gui.FpsBoosterConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +19,10 @@ public abstract class ClientSmokeMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void maxfps$smoke(CallbackInfo ci) {
         Minecraft client = (Minecraft) (Object) this;
+        if (maxfps$stage == 0 && client.gui.screen() instanceof AccessibilityOnboardingScreen onboarding) {
+            onboarding.onClose();
+            return;
+        }
         if (maxfps$stage == 0 && client.gui.screen() instanceof TitleScreen) {
             if (++maxfps$screenTicks < 20) return;
             client.setScreenAndShow(new FpsBoosterConfigScreen(client.gui.screen()));
