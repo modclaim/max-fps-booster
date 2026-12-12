@@ -60,3 +60,15 @@ processResources {
 }
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 tasks.withType(Jar).configureEach { from('../../LICENSE') }
+
+// Explicit CI-only launch harness. Never build distributable JARs with this flag.
+if (providers.gradleProperty('smokeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../src/smoke/java'
+    sourceSets.main.resources.srcDir '../../src/smoke/resources'
+}
+if (providers.gradleProperty('smokeClient').isPresent()) {
+    processResources.doLast {
+        file("$destinationDir/META-INF/neoforge.mods.toml").append(
+                '\n[[mixins]]\nconfig="max-fps-booster.smoke.mixins.json"\n')
+    }
+}

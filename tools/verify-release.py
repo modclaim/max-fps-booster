@@ -17,6 +17,7 @@ base = root if loader == "fabric" else root / "platforms" / loader
 jar = base / "build/libs" / f"max-fps-booster-26.4-{loader}-{version}.jar"
 with zipfile.ZipFile(jar) as archive:
     names = set(archive.namelist())
+    assert not any("/smoke/" in n or "smoke.mixins" in n for n in names), "CI harness leaked into release"
     metadata = {"fabric": "fabric.mod.json", "forge": "META-INF/mods.toml",
                 "neoforge": "META-INF/neoforge.mods.toml"}
     assert metadata[loader] in names

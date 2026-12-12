@@ -1,5 +1,10 @@
 name: Build Minecraft 26.4
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**/*.md']
+  pull_request:
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -39,6 +44,24 @@ jobs:
           path: |
             build/reports/tests/
             platforms/${{ matrix.loader }}/build/reports/tests/
+      - name: Install native client test graphics support
+        if: matrix.loader != 'fabric'
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      # Upload production JARs before the separate CI-only harness changes build outputs.
+      - name: Test native loader title and settings
+        if: matrix.loader != 'fabric'
+        shell: bash
+        run: |
+          timeout 360s xvfb-run -a ./gradlew --no-daemon -p "platforms/${{ matrix.loader }}" -PsmokeClient runClient > client-smoke.log 2>&1
+          grep -F 'MAX_FPS_SMOKE_PASS: title/settings/render/return' client-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.loader != 'fabric'
+        with:
+          name: native-client-evidence-${{ matrix.loader }}
+          path: |
+            client-smoke.log
+            platforms/${{ matrix.loader }}/run/**/logs/
+            platforms/${{ matrix.loader }}/run/**/crash-reports/
   fabric-client:
     runs-on: ubuntu-latest
     timeout-minutes: 20
